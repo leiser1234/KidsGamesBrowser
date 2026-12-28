@@ -18,10 +18,10 @@ Download and run **`KidsGamesBrowser-Setup.exe`** from the latest GitHub Release
 
 No administrator password is required—it installs for the current user and creates Desktop and Start Menu shortcuts.
 
-### Option B: One-Line PowerShell Install
-Open PowerShell on any Windows 10/11 PC and run:
-```powershell
-irm https://raw.githubusercontent.com/leiser1234/KidsGamesBrowser/main/install-from-github.ps1 | iex
+### Option B: One-Line Command Install (works in Command Prompt or PowerShell)
+Open Command Prompt (`cmd`) or PowerShell on any Windows 10/11 PC and run:
+```bat
+powershell -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/leiser1234/KidsGamesBrowser/main/install-from-github.ps1 | iex"
 ```
 
 ## Build Locally
