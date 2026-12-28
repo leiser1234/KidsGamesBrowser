@@ -1,0 +1,58 @@
+name: Build and Release Windows Installer
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build KidsGamesBrowser and Windows Installer
+        shell: pwsh
+        run: |
+          ./build.ps1
+          if (-not (Test-Path "dist/KidsGamesBrowser-Setup.exe")) {
+            throw "Expected dist/KidsGamesBrowser-Setup.exe was not generated."
+          }
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: KidsGamesBrowser-Windows
+          path: |
+            dist/KidsGamesBrowser-Setup.exe
+            dist/KidsGamesBrowser-Windows.zip
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" } else { "${{ inputs.tag }}" }
+          $exists = $true
+          try {
+            gh release view $tag | Out-Null
+          } catch {
+            $exists = $false
+          }
+          if ($exists) {
+            gh release upload $tag dist/KidsGamesBrowser-Setup.exe dist/KidsGamesBrowser-Windows.zip --clobber
+          } else {
+            gh release create $tag dist/KidsGamesBrowser-Setup.exe dist/KidsGamesBrowser-Windows.zip `
+              --title "Kids Games Browser $tag" `
+              --notes "Kid-safe Microsoft Edge WebView2 browser locked to https://leiser1234.github.io/frontpage/?kids=1 with automatic frontpage refresh."
+          }
